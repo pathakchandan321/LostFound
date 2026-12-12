@@ -1,6 +1,6 @@
 # FindX - Lost & Found Platform
 
-FindX is a secure, web-based lost-and-found platform for colleges and campuses. Users can report lost belongings, register found items, search their reports, submit claims, and receive notifications when potentially matching reports are detected. Administrators can review claims and manage platform data from a dedicated dashboard.
+FindX is a campus lost-and-found platform. The Spring Boot backend exposes the REST API and the independent React application in `frontend/` provides the user interface. Users can report lost belongings, register found items, review possible matches, submit claims, and receive notifications. Administrators can review claims.
 
 ## Highlights
 
@@ -14,7 +14,8 @@ FindX is a secure, web-based lost-and-found platform for colleges and campuses. 
 - Returned-item success stories with optional public photos
 - Item, claim, and user status tracking
 - Rule-based FAQ chatbot
-- Server-rendered web interface with Thymeleaf
+- Separate React + Vite frontend
+- Spring Boot REST API backend
 - REST API documented through OpenAPI and Swagger UI
 - Global exception handling and request validation
 
@@ -22,6 +23,7 @@ FindX is a secure, web-based lost-and-found platform for colleges and campuses. 
 
 | Area | Technology |
 | --- | --- |
+| Frontend | React, TypeScript, Vite |
 | Language | Java 21 |
 | Framework | Spring Boot 4.0.2 |
 | Web | Spring MVC, Thymeleaf |
@@ -35,6 +37,7 @@ FindX is a secure, web-based lost-and-found platform for colleges and campuses. 
 ## Requirements
 
 - Java 21 or a compatible newer JDK
+- Node.js 22.12 or newer and npm (for the React frontend)
 - MySQL 8 or later
 - Git
 - Internet access on the first build so Maven can download dependencies
@@ -80,7 +83,7 @@ set DB_PASSWORD=your_mysql_password
 
 Do not commit real credentials to the repository.
 
-### 4. Start the application
+### 4. Start the backend and frontend
 
 Windows:
 
@@ -94,11 +97,20 @@ Linux or macOS:
 ./mvnw spring-boot:run
 ```
 
-The application starts on port `8080`.
+The backend listens on port `8080`. Start the React app in another terminal:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite runs on port `5173` and proxies `/api` and uploaded images to the backend.
 
 ### 5. Open the application
 
-- Web application: [http://localhost:8080/home](http://localhost:8080/home)
+- React application: [http://localhost:5173](http://localhost:5173)
+- Legacy server-rendered pages: [http://localhost:8080/home](http://localhost:8080/home)
 - Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
 - OpenAPI document: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
 
@@ -227,6 +239,11 @@ The upload directory is controlled by the `file.upload-dir` property. Ensure the
 ## Project Structure
 
 ```text
+frontend/                 # Independent React + Vite application
+├── src/                  # React screens and styles
+├── package.json
+├── vite.config.ts        # Local proxy to Spring API
+└── vercel.json           # Frontend hosting and API proxy rules
 src/
 ├── main/
 │   ├── java/com/lostFound/lostFound/
@@ -246,7 +263,16 @@ src/
     └── java/                 # Application tests
 ```
 
+The repository root contains the Spring Boot backend and its Maven build.
+
 ## Build and Test
+
+Build the frontend from `frontend/`:
+
+```powershell
+npm ci
+npm run build
+```
 
 Compile the project:
 
@@ -303,3 +329,14 @@ Check that:
 ## License
 
 No license has been declared for this repository yet. Add an explicit license before distributing or reusing the project outside its intended development context.
+
+## Free deployment (Render + Neon)
+
+The repository's `render.yaml` deploys the React app as a free static site and the Spring Boot API as a separate free Docker web service. Use Neon for PostgreSQL; Render's free PostgreSQL database expires after 30 days. Render free web services can spin down after inactivity, while Neon Free currently includes 1 GB of storage and scales compute to zero after 5 minutes without activity. Check the providers' current limits before relying on the app for real users.
+
+1. Push the repository to GitHub. Create a free PostgreSQL project in [Neon](https://neon.com/) and copy its connection details. Use the direct connection hostname, database name, username, and password; Render supplies port `5432` and the app requires SSL.
+2. In [Render](https://render.com/), create a Blueprint and select this repository's `render.yaml`. Set `PGHOST`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` from Neon. Set a unique `ADMIN_BOOTSTRAP_USERNAME`, `ADMIN_BOOTSTRAP_EMAIL`, and `ADMIN_BOOTSTRAP_PASSWORD` (at least 12 characters). Demo accounts are disabled in the Render profile.
+3. The Blueprint reuses the `findx-lost-found` API service and sets the React build-time `VITE_API_BASE_URL` to `https://findx-lost-found.onrender.com`. If Render assigns a different service URL, update that variable to the backend's full HTTPS origin and redeploy the frontend. Set the backend's `APP_CORS_ORIGIN` to the full frontend origin, such as `https://findx-frontend.onrender.com`.
+4. Wait for both Render services to finish deploying, then open the frontend URL. The backend health check is available at `/v3/api-docs`.
+
+Render's free backend sleeps after inactivity, so the first request can be slow. Its filesystem is temporary, so uploaded images can disappear after a restart or redeploy. Keep backups of important database data, and use persistent image storage before using this for a real campus service.

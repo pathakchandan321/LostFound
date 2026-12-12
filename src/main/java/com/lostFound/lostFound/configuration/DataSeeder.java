@@ -10,6 +10,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDate;
 
@@ -17,8 +18,10 @@ import java.time.LocalDate;
 public class DataSeeder {
     @Bean
     CommandLineRunner seedData(UserRepo userRepo, LostItemRepo lostRepo,
-                               FoundItemRepo foundRepo, PasswordEncoder passwordEncoder) {
+                               FoundItemRepo foundRepo, PasswordEncoder passwordEncoder,
+                               @Value("${SEED_DEMO_DATA:true}") boolean seedDemoData) {
         return args -> {
+            if (!seedDemoData) return;
             User admin = userRepo.findByUsername("admin").orElseGet(() -> {
                 User user = new User();
                 user.setUsername("admin");

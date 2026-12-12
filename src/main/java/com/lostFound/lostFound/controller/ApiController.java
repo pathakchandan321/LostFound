@@ -47,6 +47,14 @@ public class ApiController {
         return toUser(userService.register(request));
     }
 
+    @GetMapping("/auth/me")
+    public UserResponse me(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException("Sign in required");
+        }
+        return toUser(currentUser(authentication));
+    }
+
     @GetMapping("/lost-items")
     public List<LostItemResponse> lostItems(Authentication authentication) {
         return itemService.lostItemsFor(currentUser(authentication)).stream().map(LostItemResponse::from).toList();
@@ -67,6 +75,11 @@ public class ApiController {
     @GetMapping("/found-items")
     public List<FoundItemResponse> foundItems(Authentication authentication) {
         return itemService.foundItemsFor(currentUser(authentication)).stream().map(FoundItemResponse::from).toList();
+    }
+
+    @GetMapping("/matches")
+    public List<FoundItemResponse> matches(Authentication authentication) {
+        return itemService.potentialFoundItemsFor(currentUser(authentication)).stream().map(FoundItemResponse::from).toList();
     }
 
     @PostMapping(value = "/found-items", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -99,6 +112,11 @@ public class ApiController {
     @PostMapping("/admin/claims/{id}/approve")
     public ClaimResponse approve(@PathVariable Long id) {
         return ClaimResponse.from(claimService.approve(id));
+    }
+
+    @GetMapping("/admin/claims")
+    public List<ClaimResponse> allClaims() {
+        return claimService.findAll().stream().map(ClaimResponse::from).toList();
     }
 
     @PostMapping("/admin/claims/{id}/reject")

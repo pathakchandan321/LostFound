@@ -5,32 +5,42 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
+    healthCheckPath: /v3/api-docs
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: render
+      - key: APP_CORS_ORIGIN
+        value: https://findx-frontend.onrender.com
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SESSION_COOKIE_SAME_SITE
+        value: none
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: ADMIN_BOOTSTRAP_USERNAME
+        sync: false
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        sync: false
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false
       - key: PGHOST
-        fromDatabase:
-          name: findx-postgres
-          property: host
+        sync: false
       - key: PGPORT
-        fromDatabase:
-          name: findx-postgres
-          property: port
+        value: "5432"
       - key: PGDATABASE
-        fromDatabase:
-          name: findx-postgres
-          property: database
+        sync: false
       - key: PGUSER
-        fromDatabase:
-          name: findx-postgres
-          property: user
+        sync: false
       - key: PGPASSWORD
-        fromDatabase:
-          name: findx-postgres
-          property: password
+        sync: false
 
-databases:
-  - name: findx-postgres
+  - type: web
+    name: findx-frontend
+    runtime: static
     plan: free
-    databaseName: lost_found_db
-    user: lost_found_user
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://findx-lost-found.onrender.com
