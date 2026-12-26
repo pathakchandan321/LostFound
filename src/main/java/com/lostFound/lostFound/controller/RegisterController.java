@@ -33,7 +33,7 @@ public class RegisterController {
             model.addAttribute("success", "Registration successful! Please login.");
             return "login";
         } else {
-            model.addAttribute("error", "Username already exists!");
+            model.addAttribute("error", "That username or email is already registered. Try another or sign in.");
             return "register";
         }
     }

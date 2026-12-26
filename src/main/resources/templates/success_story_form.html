@@ -15,13 +15,13 @@
     <div class="form-title">
         <p class="eyebrow">A STORY WORTH SHARING</p>
         <h1>Celebrate the return</h1>
-        <p>Share how returning this item made a difference. Your story will appear on the FindX landing page.</p>
+        <p>Your username, story and optional photo will be public on the Wall of Honesty. Leave out contact details and only include people who agreed to appear.</p>
     </div>
     <form class="glass-card report-form" th:action="@{|/success-story/${claimId}|}" method="post" enctype="multipart/form-data">
         <label class="full">Your story
             <textarea name="story" maxlength="2000" placeholder="Tell the FindX community what happened..." required></textarea>
         </label>
-        <label class="full dropzone">Add a photo (optional)
+        <label class="full dropzone">Add a public photo of yourself or the handover (optional)
             <input type="file" name="image" accept="image/*" data-image-preview="#story-preview">
             <img id="story-preview" class="image-preview" alt="Selected story image preview">
         </label>

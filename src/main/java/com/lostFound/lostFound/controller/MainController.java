@@ -207,6 +207,7 @@ public class MainController {
     @PostMapping("/chat")
     public String chat(@RequestParam String message, Model model) {
         model.addAttribute("chatAnswer", chatbotService.reply(message));
+        model.addAttribute("successStories", successStoryService.findAll());
         return "index";
     }
 
