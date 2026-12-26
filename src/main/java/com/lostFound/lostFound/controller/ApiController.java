@@ -159,7 +159,7 @@ public class ApiController {
                 answer = lines.isEmpty() ? (hi ? "Abhi koi report ya claim nahi hai." : "No reports or claims yet.")
                     : (hi ? "Aapki recent updates:" : "Your recent updates:") + "\n" + String.join("\n", lines);
             }
-        } else if (request.useGemini() && !request.message().matches("(?is).*(password|otp|@|[0-9]{6,}).*")) {
+        } else if (Boolean.TRUE.equals(request.useGemini()) && !request.message().matches("(?is).*(password|otp|@|[0-9]{6,}).*")) {
             var response = gemini.answer(request.message(), topic);
             generated = response.isPresent();
             answer = response.orElse(answer);

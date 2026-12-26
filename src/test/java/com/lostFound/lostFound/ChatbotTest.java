@@ -33,6 +33,7 @@ class ChatbotTest {
         var claims=mock(ClaimService.class);
         var ai=mock(GeminiChat.class);
         var api=new ApiController(users,items,claims,bot,ai);
+        assertEquals("FOUND",api.chatbot(new ChatRequest("found item",null,null),null).topic());
         var query=new ChatRequest("my status",null,true);
         assertTrue(api.chatbot(query,null).answer().contains("Sign in"));
         verifyNoInteractions(users,items,claims);

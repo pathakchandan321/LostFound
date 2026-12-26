@@ -40,7 +40,7 @@
       <button>Lost item</button><button>Found item</button><button>Claim</button>
       <button>My status</button><button>Wall of Honesty</button><button>Sign up</button>
     </nav>
-    <label hidden><input type="checkbox"> Ask Gemini · sends your question and topic to Google</label>
+    <label hidden><input type="checkbox"> I am 18+ and want Gemini replies. Google may review my question, topic and reply for training.</label>
     <small>Keep passwords, contact details and IDs out of chat.</small>
     <form><input maxlength="500" aria-label="Message" placeholder="Ask in English, हिंदी or Hinglish" required><button>Send</button></form>
   </section>`;
