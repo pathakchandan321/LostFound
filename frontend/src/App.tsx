@@ -1,3 +1,4 @@
+import { verifyClaim } from '../../src/main/resources/static/js/claim-chat.js'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowUpRight, Bell, Box, Check, CircleHelp, Clock3, ImagePlus, LogOut, PackageCheck, Search, ShieldCheck, Sparkles, X } from 'lucide-react'
 
@@ -74,8 +75,10 @@ function App() {
   }
 
   async function createClaim(lostItemId: number, foundItemId: number) {
+    const proof = await verifyClaim(matches.find(i => i.id === foundItemId)?.itemName ?? 'Matched item', lost.find(i => i.id === lostItemId)?.itemName ?? String(lostItemId))
+    if (!proof) return
     try {
-      await api<Claim>('/claims', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lostItemId, foundItemId, message: 'I believe this item is mine.' }) })
+      await api<Claim>('/claims', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lostItemId, foundItemId, ...proof }) })
       await refresh(); tell('success', 'Claim sent to the campus team for review.')
     } catch (error) { tell('error', error instanceof Error ? error.message : 'Could not submit your claim.') }
   }

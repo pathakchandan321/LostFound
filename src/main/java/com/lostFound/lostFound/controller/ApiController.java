@@ -84,7 +84,9 @@ public class ApiController {
 
     @GetMapping("/matches")
     public List<FoundItemResponse> matches(Authentication authentication) {
-        return itemService.potentialFoundItemsFor(currentUser(authentication)).stream().map(FoundItemResponse::from).toList();
+        return itemService.potentialFoundItemsFor(currentUser(authentication)).stream().map(i ->
+                new FoundItemResponse(i.getId(), i.getItemName(), null, i.getLocation(),
+                        i.getDateFound(), i.getImagePath(), i.getStatus(), null)).toList();
     }
 
     @PostMapping(value = "/found-items", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -101,17 +103,17 @@ public class ApiController {
 
     @GetMapping("/claims")
     public List<ClaimResponse> claims(Authentication authentication) {
-        return claimService.findFor(currentUser(authentication)).stream().map(ClaimResponse::from).toList();
+        return claimService.findFor(currentUser(authentication)).stream().map(ClaimResponse::withoutProof).toList();
     }
 
     @PostMapping("/claims")
     @ResponseStatus(HttpStatus.CREATED)
     public ClaimResponse createClaim(@Valid @RequestBody ClaimRequest request, Authentication authentication) {
-        return ClaimResponse.from(claimService.create(
+        return ClaimResponse.withoutProof(claimService.create(
                 request.lostItemId(),
                 request.foundItemId(),
                 currentUser(authentication),
-                request.message()));
+                request.detail(), request.circumstances()));
     }
 
     @PostMapping("/admin/claims/{id}/approve")

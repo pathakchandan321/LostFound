@@ -33,12 +33,10 @@
                 <select name="lostId" required>
                     <option th:each="lost : ${lostItems}" th:value="${lost.id}" th:text="${lost.id + ' - ' + lost.itemName}"></option>
                 </select>
-                <label>Proof message</label>
-                <textarea name="message" placeholder="Describe proof of ownership"></textarea>
-                <button type="submit">Claim</button>
+                <button type="button" data-verify th:attr="data-item=${it.itemName}">Verify &amp; claim</button>
             </form>
         </td>
     </tr>
 </table>
-</body>
+<script type="module" src="/js/claim-chat.js"></script></body>
 </html>

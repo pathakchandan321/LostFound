@@ -30,6 +30,7 @@
     </nav>
 </header>
 <main class="dashboard-shell">
+    <p class="panel" role="status" th:if="${claimNotice}" th:text="${claimNotice}"></p>
     <div class="dashboard-header">
         <div><p class="eyebrow">PRIVATE WORKSPACE</p>
             <h1>My reports</h1>
@@ -138,14 +139,14 @@
                     <td>
                         <form th:action="@{/claim}" method="post">
                             <input type="hidden" name="foundId" th:value="${found.id}">
-                            <select name="lostId" required>
+                            <select aria-label="Your corresponding lost report" name="lostId" required>
                                 <option th:each="lost : ${lostItems}"
                                         th:if="${lost.status == 'MATCHED' or lost.status == 'LOST'}"
                                         th:value="${lost.id}"
                                         th:text="${lost.id + ' - ' + lost.itemName}">Lost item</option>
                             </select>
-                            <input type="text" name="message" placeholder="Proof message" required>
-                            <button class="gradient-button" type="submit">Submit claim</button>
+                            <noscript>Enable JavaScript to verify ownership.</noscript>
+                            <button class="gradient-button" type="button" data-verify th:attr="data-item=${found.itemName}">Verify &amp; claim</button>
                         </form>
                     </td>
                 </tr>
@@ -153,5 +154,5 @@
         </section>
     </div>
 </main>
-<script defer src="/js/findx-chat.js"></script></body>
+<script defer src="/js/findx-chat.js"></script><script type="module" src="/js/claim-chat.js"></script></body>
 </html>

@@ -140,9 +140,14 @@ public class MainController {
     // Claim create
     @PostMapping("/claim")
     public String claim(@RequestParam Long lostId, @RequestParam Long foundId,
-                        @RequestParam(required = false) String message,
-                        Authentication authentication) {
-        claimService.create(lostId, foundId, currentUser(authentication), message);
+                        @RequestParam String detail, @RequestParam String circumstances, Authentication authentication,
+                        org.springframework.web.servlet.mvc.support.RedirectAttributes flash) {
+        try {
+            claimService.create(lostId, foundId, currentUser(authentication), detail, circumstances);
+            flash.addFlashAttribute("claimNotice", "Claim sent for admin review. Check Claims and return stories for updates.");
+        } catch (IllegalArgumentException ex) {
+            flash.addFlashAttribute("claimNotice", ex.getMessage());
+        }
         return "redirect:/my-reports";
     }
 

@@ -88,6 +88,7 @@ public class ItemService {
                 .findPotentialMatches(lost.getItemName(), lost.getDescription(), lost.getLocation())
                 .stream()
                 .filter(found -> "LOST".equals(lost.getStatus()) || "MATCHED".equals(lost.getStatus()))
+                .filter(found -> found.getReporter() == null || !user.getId().equals(found.getReporter().getId()))
                 .forEach(found -> matches.put(found.getId(), found)));
         return List.copyOf(matches.values());
     }

@@ -26,7 +26,7 @@ public class ClaimService {
     }
 
     @Transactional
-    public Claim create(Long lostId, Long foundId, User claimant, String message) {
+    public Claim create(Long lostId, Long foundId, User claimant, String detail, String circumstances) {
         LostItem lost = lostRepo.findById(lostId).orElseThrow(() -> new ResourceNotFoundException("Lost item not found"));
         FoundItem found = foundRepo.findById(foundId).orElseThrow(() -> new ResourceNotFoundException("Found item not found"));
         if (lost.getReporter() == null || !lost.getReporter().getId().equals(claimant.getId())) {
@@ -45,6 +45,13 @@ public class ClaimService {
                         && !"REJECTED".equals(existing.getStatus()))) {
             throw new IllegalArgumentException("A claim already exists for this item");
         }
+        if (found.getReporter() != null && claimant.getId().equals(found.getReporter().getId()))
+            throw new IllegalArgumentException("You cannot claim your own found report.");
+        boolean matched = foundRepo.findPotentialMatches(lost.getItemName(), lost.getDescription(), lost.getLocation())
+                .stream().anyMatch(candidate -> foundId.equals(candidate.getId()));
+        if (!matched) throw new IllegalArgumentException("Select the matching lost report for this item.");
+        String message = ClaimVerification.review(detail, circumstances, found.getDescription(),
+                lost.getLocation(), found.getItemName(), found.getLocation());
         Claim claim = new Claim();
         claim.setLostItem(lost);
         claim.setFoundItem(found);
