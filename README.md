@@ -340,3 +340,21 @@ The repository's `render.yaml` deploys the React app as a free static site and t
 4. Wait for both Render services to finish deploying, then open the frontend URL. The backend health check is available at `/v3/api-docs`.
 
 Render's free backend sleeps after inactivity, so the first request can be slow. Its filesystem is temporary, so uploaded images can disappear after a restart or redeploy. Keep backups of important database data, and use persistent image storage before using this for a real campus service.
+
+### FindX Assistant
+
+The Spring MVC home, dashboard, signup and login pages use the same chat widget.
+The built-in English, Hindi and Hinglish guides require no API key. The chat keeps
+up to 40 bubbles in page memory. Clear or leave the page to discard the conversation.
+"My status" uses the authenticated session and lists up to five recent entries per
+category. It never sends those entries to the model.
+
+For optional generated replies, set the server environment variable
+`GEMINI_API_KEY` in Render and redeploy. Keep it out of Git and frontend variables.
+`GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`. Set a provider quota before
+enabling public access. The server caps calls at 10 per minute per instance.
+After the first local reply, users can opt in to send their next question and
+topic to Google. Previous messages are not sent. Avoid personal details.
+If the provider fails, the widget returns local guidance.
+
+Run the offline chatbot tests with `./mvnw -Dtest=ChatbotTest test`.

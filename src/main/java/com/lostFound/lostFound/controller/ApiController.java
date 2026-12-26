@@ -13,6 +13,9 @@ import com.lostFound.lostFound.dto.ItemDtos.FoundItemResponse;
 import com.lostFound.lostFound.dto.ItemDtos.ItemRequest;
 import com.lostFound.lostFound.dto.ItemDtos.LostItemResponse;
 import com.lostFound.lostFound.service.ChatbotService;
+import com.lostFound.lostFound.service.GeminiChat;
+import com.lostFound.lostFound.service.ChatbotService.Topic;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import com.lostFound.lostFound.service.ClaimService;
 import com.lostFound.lostFound.service.ItemService;
 import com.lostFound.lostFound.service.UserService;
@@ -32,9 +35,11 @@ public class ApiController {
     private final ItemService itemService;
     private final ClaimService claimService;
     private final ChatbotService chatbotService;
+    private final GeminiChat gemini;
 
     public ApiController(UserService userService, ItemService itemService,
-                         ClaimService claimService, ChatbotService chatbotService) {
+                         ClaimService claimService, ChatbotService chatbotService, GeminiChat gemini) {
+        this.gemini = gemini;
         this.userService = userService;
         this.itemService = itemService;
         this.claimService = claimService;
@@ -135,11 +140,32 @@ public class ApiController {
     }
 
     @PostMapping("/chatbot")
-    public ChatResponse chatbot(@Valid @RequestBody ChatRequest request) {
-        return new ChatResponse(chatbotService.reply(request.message()));
-    }
-
-    private User currentUser(Authentication authentication) {
+    public ChatResponse chatbot(@Valid @RequestBody ChatRequest request, Authentication authentication) {
+        Topic topic = chatbotService.classify(request.message(), request.topic());
+        boolean hi = chatbotService.hindi(request.message());
+        String answer = chatbotService.localAnswer(topic, request.message());
+        boolean generated = false;
+        if (topic == Topic.STATUS) {
+            if (authentication != null && authentication.isAuthenticated()
+                    && !(authentication instanceof AnonymousAuthenticationToken)) {
+                User user = currentUser(authentication);
+                List<String> lines = new java.util.ArrayList<>();
+                itemService.lostItemsFor(user).stream().limit(5).forEach(i ->
+                    lines.add("Lost · " + i.getItemName() + " — " + i.getStatus()));
+                itemService.foundItemsFor(user).stream().limit(5).forEach(i ->
+                    lines.add("Found · " + i.getItemName() + " — " + i.getStatus()));
+                claimService.findFor(user).stream().limit(5).forEach(c ->
+                    lines.add("Claim #" + c.getId() + " — " + c.getStatus()));
+                answer = lines.isEmpty() ? (hi ? "Abhi koi report ya claim nahi hai." : "No reports or claims yet.")
+                    : (hi ? "Aapki recent updates:" : "Your recent updates:") + "\n" + String.join("\n", lines);
+            }
+        } else if (request.useGemini() && !request.message().matches("(?is).*(password|otp|@|[0-9]{6,}).*")) {
+            var response = gemini.answer(request.message(), topic);
+            generated = response.isPresent();
+            answer = response.orElse(answer);
+        }
+        return new ChatResponse(answer, topic.name(), gemini.enabled(), generated);
+    }    private User currentUser(Authentication authentication) {
         String username = authentication == null ? null : authentication.getName();
         return userService.currentOrAnonymous(username);
     }
