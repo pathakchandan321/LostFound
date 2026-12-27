@@ -66,9 +66,8 @@ public class UserService {
     }
 
     public void delete(Long id) {
-        if (!userRepo.existsById(id)) {
-            throw new ResourceNotFoundException("User not found");
-        }
+        User target = userRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if ("ADMIN".equals(target.getRole())) throw new IllegalArgumentException("Admin accounts are protected");
         userRepo.deleteById(id);
     }
 }

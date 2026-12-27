@@ -12,7 +12,8 @@
     <a class="logo" href="/home">Find<span>X</span></a>
     <a href="#wall">Wall of Honesty</a>
     <a class="account" sec:authorize="isAnonymous()" href="/api/login">Sign in ↗</a>
-    <a class="account" sec:authorize="isAuthenticated()" href="/my-reports">Dashboard ↗</a>
+    <a class="account" sec:authorize="hasRole('USER')" href="/my-reports">Dashboard ↗</a>
+    <a class="account" sec:authorize="hasRole('ADMIN')" href="/admin">Admin dashboard ↗</a>
   </nav>
 </header>
 <main>

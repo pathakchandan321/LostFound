@@ -160,43 +160,43 @@ public class MainController {
     @PostMapping("/admin/claim/{id}/approve")
     public String approve(@PathVariable Long id) {
         claimService.approve(id);
-        return "redirect:/my-reports";
+        return "redirect:/admin#claims";
     }
 
     @PostMapping("/admin/claim/{id}/reject")
     public String reject(@PathVariable Long id) {
         claimService.reject(id);
-        return "redirect:/my-reports";
+        return "redirect:/admin#claims";
     }
 
     @PostMapping("/admin/claim/{id}/handover")
     public String completeHandover(@PathVariable Long id) {
         claimService.completeHandover(id);
-        return "redirect:/admin";
+        return "redirect:/admin#claims";
     }
 
     @PostMapping("/admin/lost/{id}/delete")
     public String deleteLost(@PathVariable Long id) {
         itemService.deleteLost(id);
-        return "redirect:/admin";
+        return "redirect:/admin#claims";
     }
 
     @PostMapping("/admin/found/{id}/delete")
     public String deleteFound(@PathVariable Long id) {
         itemService.deleteFound(id);
-        return "redirect:/admin";
+        return "redirect:/admin#claims";
     }
 
     @PostMapping("/admin/claim/{id}/delete")
     public String deleteClaim(@PathVariable Long id) {
         claimService.delete(id);
-        return "redirect:/admin";
+        return "redirect:/admin#claims";
     }
 
     @PostMapping("/admin/user/{id}/delete")
     public String deleteUser(@PathVariable Long id) {
         userService.delete(id);
-        return "redirect:/admin";
+        return "redirect:/admin#claims";
     }
 
     // Admin dashboard

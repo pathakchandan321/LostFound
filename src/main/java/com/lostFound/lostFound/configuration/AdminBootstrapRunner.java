@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class AdminBootstrapRunner {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AdminBootstrapRunner.class);
     @Bean
     CommandLineRunner bootstrapAdmin(UserRepo userRepo, PasswordEncoder passwordEncoder,
             @Value("${ADMIN_BOOTSTRAP_USERNAME:}") String username,
@@ -18,10 +19,21 @@ public class AdminBootstrapRunner {
         return args -> {
             boolean allBlank = username.isBlank() && email.isBlank() && password.isBlank();
             if (allBlank) return;
-            if (username.isBlank() || email.isBlank() || password.length() < 12) {
-                throw new IllegalStateException("Set ADMIN_BOOTSTRAP_USERNAME, ADMIN_BOOTSTRAP_EMAIL, and a password of at least 12 characters.");
+            if (username.isBlank() || email.isBlank() || password.isBlank() || password.length() < 12) {
+                log.error("Admin setup skipped. Set a username, unused email and password of at least 12 characters.");
+                return;
             }
-            if (userRepo.findByUsername(username).isPresent()) return;
+            var existing = userRepo.findByUsername(username);
+            if (existing.isPresent()) {
+                if (!"ADMIN".equals(existing.get().getRole())) {
+                    log.error("Admin setup skipped. Username is already registered to a non-admin.");
+                }
+                return;
+            }
+            if (userRepo.findByEmail(email).isPresent()) {
+                log.error("Admin setup skipped. Email is already registered.");
+                return;
+            }
             User admin = new User();
             admin.setUsername(username);
             admin.setEmail(email);

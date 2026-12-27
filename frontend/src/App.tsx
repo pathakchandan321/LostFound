@@ -84,7 +84,9 @@ function App() {
   }
 
   async function adminAction(id: number, action: 'approve' | 'reject' | 'handover') {
-    try { await api<Claim>(`/admin/claims/${id}/${action}`, { method: 'POST' }); await refresh(); tell('success', `Claim ${action === 'handover' ? 'marked as returned' : `${action}d`}.`) }
+    try {
+      const { token } = await api<{ token: string }>('/admin/csrf')
+      await api<Claim>(`/admin/claims/${id}/${action}`, { method: 'POST', headers: { 'X-CSRF-TOKEN': token } }); await refresh(); tell('success', `Claim ${action === 'handover' ? 'marked as returned' : `${action}d`}.`) }
     catch (error) { tell('error', error instanceof Error ? error.message : 'Could not update claim.') }
   }
 

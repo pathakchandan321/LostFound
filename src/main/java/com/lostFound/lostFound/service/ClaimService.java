@@ -9,6 +9,7 @@ import com.lostFound.lostFound.repository.ClaimRepo;
 import com.lostFound.lostFound.repository.FoundItemRepo;
 import com.lostFound.lostFound.repository.LostItemRepo;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -73,6 +74,7 @@ public class ClaimService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Claim approve(Long id) {
         Claim claim = get(id);
         if (!"PENDING".equals(claim.getStatus())) {
@@ -91,6 +93,7 @@ public class ClaimService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Claim completeHandover(Long id) {
         Claim claim = get(id);
         if (!("APPROVED".equals(claim.getStatus()) || "HANDOVER_PENDING".equals(claim.getStatus()))) {
@@ -108,6 +111,8 @@ public class ClaimService {
         return claimRepo.save(claim);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
     public Claim reject(Long id) {
         Claim claim = get(id);
         if (!"PENDING".equals(claim.getStatus())) {
@@ -125,6 +130,7 @@ public class ClaimService {
         return claimRepo.save(claim);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void delete(Long id) {
         if (!claimRepo.existsById(id)) {
             throw new ResourceNotFoundException("Claim not found");

@@ -116,6 +116,11 @@ public class ApiController {
                 request.detail(), request.circumstances()));
     }
 
+    @GetMapping("/admin/csrf")
+    public java.util.Map<String, String> adminToken(org.springframework.security.web.csrf.CsrfToken token) {
+        return java.util.Map.of("token", token.getToken());
+    }
+
     @PostMapping("/admin/claims/{id}/approve")
     public ClaimResponse approve(@PathVariable Long id) {
         return ClaimResponse.from(claimService.approve(id));
