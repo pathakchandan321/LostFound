@@ -68,10 +68,11 @@ public class SecurityConfig {
         var paths = PathPatternRequestMatcher.withDefaults();
         var adminRoutes = new OrRequestMatcher(paths.matcher("/admin"), paths.matcher("/admin/**"),
                 paths.matcher("/api/admin"), paths.matcher("/api/admin/**"));
+        var submissions = paths.matcher("/success-story/**");
         http
                 .cors(cors -> {})
                 .csrf(csrf -> csrf.requireCsrfProtectionMatcher(request ->
-                        CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request) && adminRoutes.matches(request)))
+                        CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request) && (adminRoutes.matches(request) || submissions.matches(request))))
                 .authenticationProvider(authenticationProvider())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/home", "/story-uploads/**", "/uploads/**", "/api/login", "/api/register", "/api/auth/register", "/api/chatbot",

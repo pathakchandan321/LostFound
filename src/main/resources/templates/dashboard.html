@@ -10,7 +10,7 @@
 <body class="page-bg">
 <header class="nav-shell">
     <nav class="navbar"><a class="brand" href="/home"><span class="brand-mark">F</span><span>FIND<em>X</em><small>LOST TODAY. FOUND TOMORROW.</small></span></a>
-        <div class="nav-links"><a href="/my-reports">Dashboard</a><a href="/User/report-lost">Report lost</a><a
+        <div class="nav-links"><a href="/my-reports">Dashboard</a><a href="#stories">Share your story</a><a href="/User/report-lost">Report lost</a><a
                 href="/User/report-found">Report found</a></div>
         <div class="profile-menu">
             <button class="avatar-button" type="button" data-profile-menu aria-expanded="false"
@@ -105,19 +105,19 @@
                 </tr>
             </table>
         </section>
-        <section class="panel panel-wide"><h2>Claims and return stories</h2>
+        <section class="panel panel-wide"><h2 id="stories">Claims and return stories</h2><p>Found an item? Share your story once the claim is approved. It appears on the Wall of Honesty after handover and admin review.</p>
             <p class="empty" th:if="${#lists.isEmpty(claims)}">No claims yet.</p>
             <table class="report-table" th:if="${!#lists.isEmpty(claims)}">
                 <tr><th>Item</th><th>Status</th><th>Action</th></tr>
                 <tr th:each="claim : ${claims}">
                     <td th:text="${claim.foundItem != null ? claim.foundItem.itemName : 'Item'}">Item</td>
                     <td><span class="status" th:text="${claim.status}">PENDING</span></td>
-                    <td>
-                        <a class="gradient-button"
-                           th:if="${claim.status == 'HANDOVER_COMPLETED' and claim.foundItem != null and claim.foundItem.reporter != null and claim.foundItem.reporter.id == profile.id and successStoryService.canSubmit(claim.id, profile)}"
-                           th:href="@{|/success-story/${claim.id}|}">Share your story</a>
-                        <span th:if="${claim.status == 'HANDOVER_COMPLETED'}">Handover completed</span>
-                        <span th:if="${claim.status == 'APPROVED' or claim.status == 'HANDOVER_PENDING'}">Approved — collect from admin</span>
+                    <td th:switch="${successStoryService.status(claim, profile)}">
+                        <a th:case="'READY'" class="gradient-button" th:href="@{|/success-story/${claim.id}|}">Share your story</a>
+                        <span th:case="'PENDING'">Story submitted for admin review</span>
+                        <a th:case="'APPROVED'" href="/home#wall">View published story</a>
+                        <span th:case="'REJECTED'">Story declined</span>
+                        <span th:case="*" th:text="${claim.status == 'HANDOVER_PENDING' or claim.status == 'APPROVED' ? 'Collect from admin' : '—'}"></span>
                     </td>
                 </tr>
             </table>

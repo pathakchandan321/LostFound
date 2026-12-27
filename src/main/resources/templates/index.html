@@ -35,9 +35,10 @@
       <small>Community spotlight</small>
       <h2 id="wall-title">Wall of <span>Honesty</span></h2>
       <p>Meet the people who helped a lost item find its way home.</p>
+      <p><a href="/my-reports#stories">Share your story →</a></p>
       <div class="invitation" th:if="${#lists.isEmpty(successStories)}">
         <strong>Be the first face on the wall.</strong>
-        <p>After you return an item, open your dashboard to share your story and a photo.</p>
+        <p>Finders can submit a story and photo after claim approval. Stories appear after handover and admin review.</p>
         <a href="/my-reports">View my reports →</a>
       </div>
       <div class="gallery" th:unless="${#lists.isEmpty(successStories)}">

@@ -12,24 +12,29 @@ import java.nio.file.Path;
 
 @RestController
 public class SuccessStoryUploadController {
+    private final com.lostFound.lostFound.repository.StoryPhotoRepo photos;
     private final FileStorageService storage;
     private final SuccessStoryRepo storyRepo;
 
-    public SuccessStoryUploadController(FileStorageService storage, SuccessStoryRepo storyRepo) {
+    public SuccessStoryUploadController(FileStorageService storage, SuccessStoryRepo storyRepo, com.lostFound.lostFound.repository.StoryPhotoRepo photos) {
+        this.photos = photos;
         this.storage = storage;
         this.storyRepo = storyRepo;
     }
 
     @GetMapping("/story-uploads/{fileName:.+}")
-    public Resource upload(@PathVariable String fileName) {
+    public Resource upload(@PathVariable String fileName, jakarta.servlet.http.HttpServletRequest request) {
         Path path = storage.uploadPath().resolve(fileName).normalize();
         if (!path.startsWith(storage.uploadPath())) {
             throw new IllegalArgumentException("Invalid story image path");
         }
-        if (storyRepo.findAllByOrderByCreatedAtDesc().stream()
-                .noneMatch(story -> fileName.equals(story.getImagePath()))) {
-            throw new com.lostFound.lostFound.exception.ResourceNotFoundException("Story image not found");
-        }
-        return new FileSystemResource(path);
+        var story = storyRepo.findFirstByImagePath(fileName)
+                .filter(s -> "APPROVED".equals(s.getReviewStatus()) ||
+                        (request.isUserInRole("ADMIN") && "PENDING".equals(s.getReviewStatus())))
+                .orElseThrow(() -> new com.lostFound.lostFound.exception.ResourceNotFoundException("Story image not found"));
+        return photos.findById(story.getImagePath()).<Resource>map(photo ->
+                new org.springframework.core.io.ByteArrayResource(photo.getContent()) {
+                    @Override public String getFilename() { return fileName; }
+                }).orElseGet(() -> new FileSystemResource(path));
     }
 }

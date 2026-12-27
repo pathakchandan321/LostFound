@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Share your story | FindX</title>
     <link rel="stylesheet" href="/css/style.css">
+    <script defer src="/js/app.js"></script>
 </head>
 <body class="page-bg">
 <header class="nav-shell"><nav class="navbar">
@@ -15,17 +16,17 @@
     <div class="form-title">
         <p class="eyebrow">A STORY WORTH SHARING</p>
         <h1>Celebrate the return</h1>
-        <p>Your username, story and optional photo will be public on the Wall of Honesty. Leave out contact details and only include people who agreed to appear.</p>
+        <p>Your username, story and optional photo will be public after handover and admin approval on the Wall of Honesty. Leave out contact details and only include people who agreed to appear.</p>
     </div>
     <form class="glass-card report-form" th:action="@{|/success-story/${claimId}|}" method="post" enctype="multipart/form-data">
         <label class="full">Your story
             <textarea name="story" maxlength="2000" placeholder="Tell the FindX community what happened..." required></textarea>
         </label>
-        <label class="full dropzone">Add a public photo of yourself or the handover (optional)
-            <input type="file" name="image" accept="image/*" data-image-preview="#story-preview">
+        <label class="full dropzone">Add a public photo of yourself or the handover (optional, JPEG or PNG up to 5 MB)
+            <input type="file" name="image" accept="image/jpeg,image/png" data-image-preview="#story-preview">
             <img id="story-preview" class="image-preview" alt="Selected story image preview">
         </label>
-        <button class="gradient-button" type="submit">Publish my story →</button>
+        <button class="gradient-button" type="submit">Submit for admin approval →</button>
     </form>
 </div></main>
 </body>

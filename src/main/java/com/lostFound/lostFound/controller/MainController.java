@@ -80,7 +80,7 @@ public class MainController {
                                      @RequestParam(value = "image", required = false) MultipartFile image,
                                      Authentication authentication) {
         successStoryService.create(claimId, story, image, currentUser(authentication));
-        return "redirect:/my-reports";
+        return "redirect:/my-reports#stories";
     }
 
     @GetMapping("/profile")
@@ -199,12 +199,19 @@ public class MainController {
         return "redirect:/admin#claims";
     }
 
+    @PostMapping("/admin/story/{id}/review")
+    public String reviewStory(@PathVariable Long id, @RequestParam boolean approve) {
+        successStoryService.review(id, approve);
+        return "redirect:/admin#stories";
+    }
+
     // Admin dashboard
     @GetMapping("/admin")
     public String adminDashboard(Model m) {
         m.addAttribute("lost", itemService.lostItems(null));
         m.addAttribute("found", itemService.foundItems(null));
         m.addAttribute("claims", claimService.findAll());
+        m.addAttribute("stories", successStoryService.pending());
         m.addAttribute("users", userService.findAll());
         return "admin";
     }

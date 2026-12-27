@@ -19,6 +19,15 @@ public class SuccessStory {
     private String story;
 
     private String imagePath;
+    private String reviewStatus = "PENDING";
+    // Legacy stories were already public.
+    public String getReviewStatus() { return reviewStatus == null ? "APPROVED" : reviewStatus; }
+    public void review(boolean approve) {
+        if (!"PENDING".equals(reviewStatus)) throw new IllegalArgumentException("Already reviewed");
+        if (approve && !"HANDOVER_COMPLETED".equals(claim.getStatus()))
+            throw new IllegalArgumentException("Complete the handover first");
+        reviewStatus = approve ? "APPROVED" : "REJECTED";
+    }
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Long getId() { return id; }

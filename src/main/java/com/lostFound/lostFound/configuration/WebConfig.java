@@ -15,7 +15,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/uploads/**", "/story-uploads/**")
+        registry.addResourceHandler("/uploads/**")
                 .addResourceLocations(fileStorageService.uploadPath().toUri().toString());
     }
 }

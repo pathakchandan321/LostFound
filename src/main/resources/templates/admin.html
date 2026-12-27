@@ -11,6 +11,7 @@
 <div class="navbar">
     <a href="/">Home</a>
     <a href="#claims">Claims</a>
+    <a href="#stories">Stories</a>
     <a href="#items">Items</a>
     <a href="#users">Users</a>
     <form th:action="@{/api/logout}" method="post"><button>Log out</button></form>
@@ -42,6 +43,25 @@
             <form th:if="${c.status == 'APPROVED' or c.status == 'HANDOVER_PENDING'}" th:action="@{|/admin/claim/${c.id}/handover|}" method="post" style="display:inline;"><button type="submit">Mark handed over</button></form>
             <form th:action="@{|/admin/claim/${c.id}/delete|}" method="post" style="display:inline;"><button class="delete" type="submit">Delete</button></form>
         </td>
+    </tr>
+</table></div>
+
+<h2 id="stories">Story approvals</h2>
+<p>Check the story and photo for personal details and consent before publishing.</p>
+<p th:if="${#lists.isEmpty(stories)}">No stories waiting for review.</p>
+<div class="table-wrap" th:unless="${#lists.isEmpty(stories)}"><table>
+    <tr><th>Claim</th><th>Finder</th><th>Story</th><th>Photo</th><th>Action</th></tr>
+    <tr th:each="s : ${stories}">
+        <td th:text="${s.claim.id}"></td>
+        <td th:text="${s.author.username}"></td>
+        <td style="white-space:pre-wrap;overflow-wrap:anywhere;min-width:200px" th:text="${s.story}"></td>
+        <td><a th:if="${s.imagePath != null}" th:href="@{|/story-uploads/${s.imagePath}|}" target="_blank" rel="noopener">
+            <img width="120" th:src="@{|/story-uploads/${s.imagePath}|}" alt="Review photo"></a></td>
+        <td><form method="post" th:action="@{|/admin/story/${s.id}/review|}">
+            <button th:if="${s.claim.status == 'HANDOVER_COMPLETED'}" name="approve" value="true">Approve and publish</button>
+            <span th:unless="${s.claim.status == 'HANDOVER_COMPLETED'}">Awaiting handover</span>
+            <button class="reject" name="approve" value="false">Reject</button>
+        </form></td>
     </tr>
 </table></div>
 
